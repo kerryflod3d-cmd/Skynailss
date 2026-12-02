@@ -1,3 +1,13 @@
-Paintbox (registro Typewolf, 20-05-2014): Freight Big, Freight Text, Proxima Nova. No se ha verificado el CSS actual del sitio. El CSS de Skynailss ya prioriza esas familias. Para activarlas en equipos sin ellas instaladas, añadir el enlace de un proyecto web autorizado de Adobe Fonts u otro proveedor autorizado en ambas páginas. https://www.typewolf.com/freight-big
-https://fonts.adobe.com/fonts/freight
-No se incluyen archivos de fuentes. La vista actual usa Georgia/Arial como respaldo si las familias no están disponibles.
+SKYNAILSS — Prueba tipográfica Bodoni Moda + Manrope
+Base: SK09 R9.
+Bodoni Moda: títulos, hero en cursiva, navegación, nombres de servicios y filtros.
+Manrope: descripciones, precios, botones y controles.
+Ambas familias: SIL Open Font License 1.1; uso comercial sin coste.
+Fuentes oficiales:
+https://fonts.google.com/specimen/Bodoni+Moda
+https://fonts.google.com/specimen/Manrope
+https://github.com/google/fonts/blob/main/ofl/bodonimoda/OFL.txt
+https://github.com/google/fonts/blob/main/ofl/manrope/OFL.txt
+Carga de prueba: Google Fonts CSS2 con display=swap, preconnect y pesos variables. No se incluyen binarios. El alojamiento independiente queda pendiente de la fase de ingeniería y de la validación visual.
+La conexión externa no pudo verificarse en el entorno de ejecución; comprobar document.fonts y solicitudes de red en el despliegue de prueba.
+Freight Big, Freight Text y Proxima Nova no se activan en esta rama.

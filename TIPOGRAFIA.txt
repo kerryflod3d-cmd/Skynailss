@@ -1,0 +1,3 @@
+Paintbox (registro Typewolf, 20-05-2014): Freight Big, Freight Text, Proxima Nova. No se ha verificado el CSS actual del sitio. El CSS de Skynailss ya prioriza esas familias. Para activarlas en equipos sin ellas instaladas, añadir el enlace de un proyecto web autorizado de Adobe Fonts u otro proveedor autorizado en ambas páginas. https://www.typewolf.com/freight-big
+https://fonts.adobe.com/fonts/freight
+No se incluyen archivos de fuentes. La vista actual usa Georgia/Arial como respaldo si las familias no están disponibles.

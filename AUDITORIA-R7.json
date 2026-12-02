@@ -1,0 +1,190 @@
+{
+  "resoluciones": [
+    {
+      "width": 320,
+      "overflow": 0,
+      "photo": {
+        "x": 0,
+        "w": 320,
+        "h": 140
+      },
+      "contact": {
+        "x": 0,
+        "w": 320,
+        "h": 525
+      },
+      "prices": [
+        946,
+        946,
+        1209,
+        1209
+      ],
+      "stories": 41,
+      "removed": true
+    },
+    {
+      "width": 390,
+      "overflow": 0,
+      "photo": {
+        "x": 0,
+        "w": 390,
+        "h": 171
+      },
+      "contact": {
+        "x": 0,
+        "w": 390,
+        "h": 525
+      },
+      "prices": [
+        994,
+        994,
+        1302,
+        1302
+      ],
+      "stories": 41,
+      "removed": true
+    },
+    {
+      "width": 768,
+      "overflow": 0,
+      "photo": {
+        "x": 38,
+        "w": 691,
+        "h": 303
+      },
+      "contact": {
+        "x": 0,
+        "w": 768,
+        "h": 430
+      },
+      "prices": [
+        989,
+        989,
+        989,
+        989
+      ],
+      "stories": 41,
+      "removed": true
+    },
+    {
+      "width": 900,
+      "overflow": 0,
+      "photo": {
+        "x": 45,
+        "w": 810,
+        "h": 355
+      },
+      "contact": {
+        "x": 0,
+        "w": 900,
+        "h": 430
+      },
+      "prices": [
+        1009,
+        1009,
+        1009,
+        1009
+      ],
+      "stories": 41,
+      "removed": true
+    },
+    {
+      "width": 1024,
+      "overflow": 0,
+      "photo": {
+        "x": 558,
+        "w": 415,
+        "h": 256
+      },
+      "contact": {
+        "x": 0,
+        "w": 1024,
+        "h": 430
+      },
+      "prices": [
+        1065,
+        1065,
+        1065,
+        1065
+      ],
+      "stories": 41,
+      "removed": true
+    },
+    {
+      "width": 1440,
+      "overflow": 0,
+      "photo": {
+        "x": 742,
+        "w": 626,
+        "h": 360
+      },
+      "contact": {
+        "x": 0,
+        "w": 1440,
+        "h": 504
+      },
+      "prices": [
+        1311,
+        1311,
+        1311,
+        1311
+      ],
+      "stories": 41,
+      "removed": true
+    },
+    {
+      "width": 1920,
+      "overflow": 0,
+      "photo": {
+        "x": 982,
+        "w": 738,
+        "h": 410
+      },
+      "contact": {
+        "x": 0,
+        "w": 1920,
+        "h": 530
+      },
+      "prices": [
+        1570,
+        1570,
+        1570,
+        1570
+      ],
+      "stories": 41,
+      "removed": true
+    }
+  ],
+  "errores_js": [],
+  "reproduccion_visible": 1,
+  "video_visor": {
+    "paused": false,
+    "time": 0.867273,
+    "ready": 4
+  },
+  "videos_fuera_de_pantalla": 1,
+  "pruebas": "HTML autónomo, Chromium; galería, cotizador, carga progresiva; segunda ejecución conserva imágenes y tres primeras fuentes de video, omite bytes de los demás videos solo en fixture de prueba",
+  "motion": {
+    "hero_slide_after_6_5_s": "Imagen 2",
+    "visible_playing": 1,
+    "offscreen": {
+      "count": 0,
+      "sectionBottom": -262.234375
+    },
+    "reduced_motion_playing": 0,
+    "js_errors": []
+  },
+  "primera_prueba_con_recursos_completos": {
+    "resoluciones_px": [
+      320,
+      390,
+      768,
+      1024
+    ],
+    "errores_js": 0,
+    "menu_movil_galeria_cotizador_visor_y_carga_progresiva": "correctos antes del ajuste final de formato y márgenes"
+  },
+  "nota_pausa": "La primera medición al llegar a contacto aún incluía parte de testimonios visible. La prueba final con la sección completamente fuera de pantalla registró 0 videos reproduciéndose.",
+  "limpieza_css": "76 operaciones conservadoras de eliminación de reglas obsoletas/repeticiones y fusión de reglas adyacentes; se mantiene el orden de cascada para preservar diseño.",
+  "limites": "No se probaron los 23 videos individualmente, ni fuentes comerciales, conexiones externas, métricas de producción o CMS."
+}

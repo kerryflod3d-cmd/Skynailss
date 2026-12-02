@@ -2626,3 +2626,25 @@ body{color:var(--ink)} p,.fine{color:var(--readable)}
 @media(prefers-reduced-motion:reduce){.hero-slide.current{transform:none}.navlinks.open{animation:none}}
 
 @media(max-width:760px){.r2-studio-main img{aspect-ratio:1800/790;object-fit:contain;background:transparent}}
+
+/* SK09 R9 — stable editorial navigation, accessible controls and compact layouts */
+:root{--r9-header:84px;--r9-bar:var(--r9-header)}
+html{scroll-padding-top:calc(var(--r9-header) + 12px)}
+.header{height:var(--r9-header);background:transparent;border:0;backdrop-filter:none;pointer-events:none}
+.header:before{content:'';position:absolute;inset:0 0 auto;height:var(--r9-bar);background:#fffafc;border-bottom:1px solid var(--line);transition:height .24s var(--motion-ease);pointer-events:auto}
+.header .nav{position:relative;height:var(--r9-bar);transition:height .24s var(--motion-ease);pointer-events:auto}
+html.r9-compact{--r9-bar:68px}
+.r9-compact .nav .brand-emblem{width:46px;height:46px}.r9-compact .nav .brand-signature{width:112px}
+.hero-slide:nth-child(1){object-position:50% 39%}.hero-slide:nth-child(2){object-position:50% 45%}.hero-slide:nth-child(3){object-position:50% 44%}
+.hero-shade{background:radial-gradient(ellipse at center,#21121b57 0%,#21121b26 47%,#21121b0d 75%)}
+.hero-controls{background:#24121d55;border-radius:2px;padding:0 7px;gap:5px}.hero-controls button{min-height:44px}.hero-controls #hero-dots button{width:30px;height:44px}.hero-controls #hero-dots button:after{width:20px}
+.service-button .price{font-size:clamp(15px,1.2vw,19px);font-weight:600;letter-spacing:.01em}.service-button .price small{font-weight:400;font-size:.8em}.service-button:active .service-photo img{transform:scale(1.025)}
+#archive-filters{position:sticky;top:calc(var(--r9-bar) + 1px);z-index:5;background:var(--paper);padding:3px 0;scrollbar-width:none;scroll-padding-inline:8px;transition:top .24s var(--motion-ease)}
+#archive-filters::-webkit-scrollbar{display:none}.filter:focus-visible{outline-offset:-2px}
+#lightbox .design-media{min-width:0}#lightbox .modal-img{max-height:min(72dvh,680px)}#lightbox .dialog-body{padding:10px 18px 16px}#lightbox .modal-nav{margin:4px auto}#lightbox .zoom-control{background:#fffafce8;border:0;width:44px;height:44px;font-size:18px}#lightbox .close{min-width:44px;min-height:44px}
+#story-viewer .story-media{background:#1f1920}#story-viewer .story-media video,#story-viewer .story-media img{object-fit:contain}.story-tile:focus-visible{outline-offset:-3px}
+.visit-block:last-child .btn{background:var(--berry);color:white}.visit-block:last-child .btn:hover{background:transparent;color:var(--berry)}
+#quote .progress button{flex:1;min-width:0;text-align:left;background:none;border:0;border-top:2px solid var(--line);padding:8px 0;color:var(--muted);font-size:11px;min-height:44px}#quote .progress button.active,#quote .progress button.done{border-color:var(--berry);color:var(--berry)}#quote .progress button:disabled{opacity:.65}#quote .quote-review{border:0;background:none;color:var(--berry);text-decoration:underline;text-underline-offset:3px;font-size:12px;min-height:44px;justify-self:start;padding:0}#quote .quote-review[hidden]{display:none!important}#quote .summary-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px}#quote .summary-actions button{min-height:44px}
+@media(max-width:980px){:root{--r9-header:70px}html.r9-compact{--r9-bar:62px}.r9-compact .nav .brand-emblem{width:36px;height:36px}.r9-compact .nav .brand-signature{width:78px}.navlinks.open{max-height:calc(100dvh - var(--r9-bar));overscroll-behavior:contain}.nav .menu-toggle{min-width:44px;min-height:44px}}
+@media(max-width:760px){.hero-slide:nth-child(1){object-position:58% center}.hero-slide:nth-child(2){object-position:53% center}.hero-slide:nth-child(3){object-position:48% center}#lightbox{max-width:100%;max-height:100dvh;margin:auto;width:min(100%,520px)}#lightbox .modal-img{max-height:calc(100dvh - 190px)}#lightbox .dialog-body{padding-bottom:max(12px,env(safe-area-inset-bottom))}.visit-section{padding:30px 0}.visit-block{padding:12px 4px}.footer{padding-top:25px}}
+@media(prefers-reduced-motion:reduce){.service-button:active .service-photo img{transform:none}}

@@ -23,6 +23,10 @@ let activeFilter = 'all', visibleLimit = 0, filtered = [], shown = [], idx = 0, 
 const reduceGallery = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const initialLimit = () => archiveData.length <= 8 ? 4 : 8;
 const pageSize = 8;
+const archiveKey = 'skynailss-archive-r9';
+function rememberArchive(){if($('#archive-page').hidden)return;try{sessionStorage.setItem(archiveKey,JSON.stringify({filter:activeFilter,limit:visibleLimit,y:scrollY}));}catch{}}
+function restoreArchive(){try{const a=JSON.parse(sessionStorage.getItem(archiveKey)||'null');if(a&&filterList.some(([id])=>id===a.filter)){activeFilter=a.filter;visibleLimit=Math.max(initialLimit(),Math.min(archiveData.length,Number(a.limit)||initialLimit()));return Math.max(0,Number(a.y)||0);}}catch{}return 0;}
+addEventListener('pagehide',rememberArchive);
 function makeTile(d, isFeatured = false, lead = false) { const b = document.createElement('button'); b.type = 'button'; b.className = 'r2-tile'; b.dataset.design = d.id; b.setAttribute('aria-label', 'Ampliar ' + d.title); if (!isFeatured) {
     b.id = d.id;
     b.style.setProperty('--tile-ratio', d.ratio || '1/1');
@@ -34,16 +38,15 @@ function makeTile(d, isFeatured = false, lead = false) { const b = document.crea
     b.append(label);
 } b.addEventListener('click', () => openDesign(d, b, isFeatured ? archiveData.filter(x => x.featured).slice(0, 3) : filtered)); return b; }
 archiveData.filter(x => x.featured).slice(0, 3).forEach((d, i) => featured.append(makeTile(d, true, false)));
-filterList.forEach(([id, label]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'filter'; b.dataset.filter = id; b.textContent = label; b.setAttribute('aria-pressed', String(id === 'all')); b.addEventListener('click', () => { activeFilter = id; renderArchive(true); }); $('#archive-filters').append(b); });
+filterList.forEach(([id, label]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'filter'; b.dataset.filter = id; b.textContent = label; b.setAttribute('aria-pressed', String(id === 'all')); b.addEventListener('click', () => { activeFilter = id; renderArchive(true); rememberArchive(); }); $('#archive-filters').append(b); });
 function renderArchive(reset = false) { filtered = archiveData.filter(d => activeFilter === 'all' || d.category === activeFilter); if (reset) {
     visibleLimit = initialLimit();
     wall.replaceChildren();
 } const visible = filtered.slice(0, visibleLimit); wall.style.setProperty('--archive-columns', visible.length === 6 ? 3 : Math.max(1, Math.min(4, visible.length))); const start = wall.children.length; visible.slice(start).forEach(d => { const tile = makeTile(d); wall.append(tile); if (!reduceGallery())
     tile.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' }); }); $$('#archive-filters .filter').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === activeFilter))); $('#gallery-status').textContent = filtered.length + ' ' + (filtered.length === 1 ? 'diseño' : 'diseños'); $('#archive-progress').textContent = visible.length + ' de ' + filtered.length + ' diseños'; $('#gallery-more').hidden = visible.length >= filtered.length; $('#archive-empty').hidden = filtered.length !== 0; }
-$('#gallery-more').addEventListener('click', () => { const previous = wall.children.length; visibleLimit += pageSize; renderArchive(); if ($('#gallery-more').hidden)
+$('#gallery-more').addEventListener('click', () => { const previous = wall.children.length; visibleLimit += pageSize; renderArchive(); rememberArchive(); if ($('#gallery-more').hidden)
     wall.children[previous]?.focus({ preventScroll: true }); });
-if (document.body.dataset.page === 'archive' || location.hash === '#archivo' || location.hash.startsWith('#diseno-'))
-    renderArchive(true);
+if (document.body.dataset.page === 'archive' || location.hash === '#archivo' || location.hash.startsWith('#diseno-')) {const y=location.hash.startsWith('#diseno-')?0:restoreArchive();if(!visibleLimit)visibleLimit=initialLimit();renderArchive();if(y)requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo(0,y)));}
 function display() { const d = shown[idx]; if (!d)
     return; resetZoom(); $('#modal-img').src = d.full || d.src; const preload=shown[(idx+1)%shown.length]; if(preload && !navigator.connection?.saveData) {const img=new Image();img.src=preload.full||preload.src;} $('#modal-img').alt = d.alt; $('#modal-title').textContent = d.title; $('#modal-category').textContent = d.label; $('#counter').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(shown.length).padStart(2, '0'); $('#prev').disabled = shown.length < 2; $('#next').disabled = shown.length < 2; }
 function openDesign(d, el, sequence) { shown = sequence; idx = shown.findIndex(x => x.id === d.id); if (idx < 0) {
@@ -76,7 +79,7 @@ $$('.faq details').forEach(d => d.addEventListener('toggle', () => { if (d.open)
 if (location.hash.startsWith('#diseno-')) {
     const d = archiveData.find(x => x.id === location.hash.slice(1));
     if (d) {
-        visibleLimit = Math.max(visibleLimit, archiveData.indexOf(d) + 1);
+        activeFilter='all';wall.replaceChildren();visibleLimit = Math.max(visibleLimit, archiveData.indexOf(d) + 1);
         renderArchive();
         setTimeout(() => openDesign(d, document.getElementById(d.id), archiveData), 150);
     }
@@ -87,7 +90,7 @@ if (location.hash.startsWith('#diseno-')) {
     const find = (arr, id) => arr.find(x => x.id === id) || arr[0];
     const escape = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const initial = () => ({ service: '', length: 'm', removal: 'none', french: 'none', enc: 'none', effects: 'none' });
-    let state = initial(), stage = 0;
+    let state = initial(), stage = 0, reviewFrom=null;
     try {
         const saved = JSON.parse(sessionStorage.getItem('sk04-quote') || 'null');
         if (saved && ['', ...D.services.map(x => x.id), 'only'].includes(saved.state.service)) {
@@ -117,7 +120,7 @@ if (location.hash.startsWith('#diseno-')) {
     function serviceOptions() { return '<fieldset class="option-group visual-services"><legend>¿Qué servicio deseas?</legend>' + [...D.services, find(D.removals, 'only')].map(a => `<label class="visual-option ${a.id === 'only' ? 'only' : ''}"><input type="radio" name="service" value="${a.id}" ${state.service === a.id ? 'checked' : ''}>${photos[a.id] ? `<img src="${photos[a.id]}" alt="">` : ''}<span>${escape(a.name)}<strong>${a.id === 'only' ? '' : 'Desde '}${money(a.price)}</strong></span></label>`).join('') + '</fieldset>'; }
     function compactGroup(key, title, arr) { const selected = find(arr, state[key]); return `<details class="extra-group"><summary><span>${escape(title)}</span><small data-extra-value="${key}">${selected.price ? '+' + money(selected.price) : 'Opcional'}</small></summary>${optionGroup(key, title, arr)}</details>`; }
     function render(focus = false) {
-        $('#quote-progress').innerHTML = ['Servicio', 'Personalización', 'Resumen'].map((a, i) => `<span class="${stage === i ? 'active' : stage > i ? 'done' : ''}" ${stage === i ? 'aria-current="step"' : ''}>${i + 1}. ${a}</span>`).join('');
+        $('#quote-progress').innerHTML = ['Servicio', 'Personalización', 'Resumen'].map((a,i)=>`<button type="button" data-stage="${i}" class="${stage===i?'active':stage>i?'done':''}" ${stage===i?'aria-current="step"':''} ${i>=stage||(!state.service)||(state.service==='only'&&i===1)?'disabled':''}>${i+1}. ${a}</button>`).join('');
         let content = '';
         if (stage === 0) {
             content = serviceOptions();
@@ -135,12 +138,14 @@ if (location.hash.startsWith('#diseno-')) {
         area.scrollTop = 0;
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
             area.animate([{ opacity: .4, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.22,.61,.36,1)' });
-        $('#quote-back').hidden = stage === 0;
+        $('#quote-back').hidden = stage === 0;const review=$('#quote-review');if(review)review.hidden=!state.service||stage===2;
         $('#quote-next').textContent = stage === 2 ? 'Consultar por WhatsApp' : 'Continuar';
         totalUI();
         if (focus)
             area.querySelector('input,button')?.focus({ preventScroll: true });
     }
+    $('#quote-progress').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b&&!b.disabled){reviewFrom=null;stage=Number(b.dataset.stage);render(true);}});
+    const review=document.createElement('button');review.type='button';review.id='quote-review';review.className='quote-review';review.textContent='Ver resumen';review.hidden=true;$('.quote-footer').insertBefore(review,$('.quote-buttons'));review.onclick=()=>{if(state.service){reviewFrom=stage;stage=2;render(true);}};
     $('#quote-content').addEventListener('change', e => { if (!e.target.matches('input[type=radio]'))
         return; const { name, value } = e.target; if (name === 'service') {
         state = { ...initial(), service: value };
@@ -170,10 +175,10 @@ if (location.hash.startsWith('#diseno-')) {
         openContact('WhatsApp', message);
         return;
     } stage = state.service === 'only' ? 2 : stage + 1; render(true); };
-    $('#quote-back').onclick = () => { stage = state.service === 'only' ? 0 : stage - 1; render(true); };
+    $('#quote-back').onclick = () => { stage = reviewFrom!==null?reviewFrom:state.service === 'only' ? 0 : stage - 1;reviewFrom=null;render(true); };
     function openQuote(id) { if (id) {
-        state = { ...initial(), service: id };
-        stage = 0;
+        if(state.service!==id)state = { ...initial(), service: id };
+        stage = 0;reviewFrom=null;
     } render(); quote.showModal(); }
     $$('[data-quote-service]').forEach(b => { const a = find(D.services, b.dataset.quoteService); b.setAttribute('aria-label', 'Cotizar ' + a.name); b.onclick = () => openQuote(a.id); });
     $$('[data-open]').forEach(b => b.onclick = () => b.dataset.open === 'quote' ? openQuote() : tariff.showModal());
@@ -214,8 +219,9 @@ if (location.hash.startsWith('#diseno-')) {
     function el(name, text, cls) { const n = document.createElement(name); if (text)
         n.textContent = text; if (cls)
         n.className = cls; return n; }
-    function sync() { for (const [tile, v] of previews) {
-        if (!paused && !document.hidden && !home.hidden && !document.querySelector('dialog[open]') && visible.has(tile)) {
+    let activePreview=null;const releaseTimers=new Map();
+    function sync() { const rect=rail.getBoundingClientRect(),center=(rect.left+rect.right)/2;const allowed=!paused&&!document.hidden&&!home.hidden&&!document.querySelector('dialog[open]');const candidate=allowed?[...visible].filter(t=>{const r=t.getBoundingClientRect();return r.right>rect.left&&r.left<rect.right;}).sort((a,b)=>Math.abs(a.getBoundingClientRect().left+a.offsetWidth/2-center)-Math.abs(b.getBoundingClientRect().left+b.offsetWidth/2-center))[0]:null;activePreview=candidate||null;for (const [tile, v] of previews) {
+        if (tile===activePreview) { clearTimeout(releaseTimers.get(v));releaseTimers.delete(v);
             if (!v.src) {
                 v.src = v.dataset.src;
                 v.load();
@@ -223,7 +229,7 @@ if (location.hash.startsWith('#diseno-')) {
             v.play().catch(() => { });
         }
         else {
-            v.pause();
+            v.pause();if(v.hasAttribute('src')&&!releaseTimers.has(v))releaseTimers.set(v,setTimeout(()=>{releaseTimers.delete(v);if(tile!==activePreview){v.removeAttribute('src');v.load();}},1500));
         }
     } }
     const observer = new IntersectionObserver(entries => { for (const e of entries) {
@@ -302,7 +308,7 @@ if (location.hash.startsWith('#diseno-')) {
     rail.addEventListener('pointerup',endDrag);rail.addEventListener('pointercancel',endDrag);rail.addEventListener('click',e=>{if(suppressClick){e.preventDefault();e.stopImmediatePropagation();}},true);rail.addEventListener('dragstart',e=>e.preventDefault());
     back.onclick = () => scrollByStep(-1);
     next.onclick = () => scrollByStep(1);
-    rail.addEventListener('scroll', update, { passive: true });
+    let syncFrame=0;rail.addEventListener('scroll',()=>{update();if(!syncFrame)syncFrame=requestAnimationFrame(()=>{syncFrame=0;sync();});},{passive:true});
     addEventListener('resize', update);
     setPaused(paused);
     update();
@@ -387,3 +393,6 @@ addEventListener('scroll',()=>{if(!scrollQueued){scrollQueued=true;requestAnimat
 document.addEventListener('click',e=>{if(links.classList.contains('open')&&!e.target.closest('.nav'))closeMenu();});
 // Native details semantics, with animated height on explicit interaction.
 $$('.faq details').forEach(d=>{const summary=d.querySelector('summary');summary.addEventListener('click',e=>{if(reduceGallery())return;e.preventDefault();if(d.dataset.animating)return;const opening=!d.open;const from=d.offsetHeight;if(opening)d.open=true;const to=opening?d.offsetHeight:summary.offsetHeight;d.dataset.animating='1';d.style.overflow='hidden';const anim=d.animate([{height:from+'px'},{height:to+'px'}],{duration:300,easing:'cubic-bezier(.22,.61,.36,1)'});anim.onfinish=()=>{if(!opening)d.open=false;d.style.overflow='';delete d.dataset.animating;};});});
+
+// R9: keep header footprint stable; compact only the visible bar.
+let r9Frame=0;function r9Header(){r9Frame=0;document.documentElement.classList.toggle('r9-compact',scrollY>90&&!links.classList.contains('open'));}addEventListener('scroll',()=>{if(!r9Frame)r9Frame=requestAnimationFrame(r9Header);},{passive:true});new MutationObserver(r9Header).observe(links,{attributes:true,attributeFilter:['class']});r9Header();

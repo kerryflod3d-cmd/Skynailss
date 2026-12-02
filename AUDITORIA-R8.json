@@ -1,0 +1,170 @@
+{
+  "responsive": [
+    {
+      "width": 320,
+      "stories": 41,
+      "photo": {
+        "x": 0,
+        "y": 2303.640625,
+        "width": 320,
+        "height": 0,
+        "top": 2303.640625,
+        "right": 320,
+        "bottom": 2303.640625,
+        "left": 0
+      },
+      "nav": {
+        "x": 16,
+        "y": 0,
+        "width": 288,
+        "height": 70,
+        "top": 0,
+        "right": 304,
+        "bottom": 70,
+        "left": 16
+      },
+      "viewport": 320,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "stories": 41,
+      "photo": {
+        "x": 0,
+        "y": 2408.671875,
+        "width": 390,
+        "height": 0,
+        "top": 2408.671875,
+        "right": 390,
+        "bottom": 2408.671875,
+        "left": 0
+      },
+      "nav": {
+        "x": 16,
+        "y": 0,
+        "width": 358,
+        "height": 70,
+        "top": 0,
+        "right": 374,
+        "bottom": 70,
+        "left": 16
+      },
+      "viewport": 390,
+      "errors": [],
+      "functional": "passed"
+    },
+    {
+      "width": 768,
+      "stories": 41,
+      "photo": {
+        "x": 38.40625,
+        "y": 1849.515625,
+        "width": 691.1875,
+        "height": 303.34375,
+        "top": 1849.515625,
+        "right": 729.59375,
+        "bottom": 2152.859375,
+        "left": 38.40625
+      },
+      "nav": {
+        "x": 16,
+        "y": 0,
+        "width": 736,
+        "height": 70,
+        "top": 0,
+        "right": 752,
+        "bottom": 70,
+        "left": 16
+      },
+      "viewport": 768,
+      "errors": []
+    },
+    {
+      "width": 1024,
+      "stories": 41,
+      "photo": {
+        "x": 557.640625,
+        "y": 1776.65625,
+        "width": 415.140625,
+        "height": 256,
+        "top": 1776.65625,
+        "right": 972.78125,
+        "bottom": 2032.65625,
+        "left": 557.640625
+      },
+      "nav": {
+        "x": 51.203125,
+        "y": 0,
+        "width": 921.59375,
+        "height": 84,
+        "top": 0,
+        "right": 972.796875,
+        "bottom": 84,
+        "left": 51.203125
+      },
+      "viewport": 1024,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "stories": 41,
+      "photo": {
+        "x": 742,
+        "y": 2219.796875,
+        "width": 626,
+        "height": 360,
+        "top": 2219.796875,
+        "right": 1368,
+        "bottom": 2579.796875,
+        "left": 742
+      },
+      "nav": {
+        "x": 72,
+        "y": 0,
+        "width": 1296,
+        "height": 84,
+        "top": 0,
+        "right": 1368,
+        "bottom": 84,
+        "left": 72
+      },
+      "viewport": 1440,
+      "errors": [],
+      "functional": "passed"
+    },
+    {
+      "width": 1920,
+      "stories": 41,
+      "photo": {
+        "x": 982,
+        "y": 2586.46875,
+        "width": 738,
+        "height": 410,
+        "top": 2586.46875,
+        "right": 1720,
+        "bottom": 2996.46875,
+        "left": 982
+      },
+      "nav": {
+        "x": 200,
+        "y": 0,
+        "width": 1520,
+        "height": 84,
+        "top": 0,
+        "right": 1720,
+        "bottom": 84,
+        "left": 200
+      },
+      "viewport": 1920,
+      "errors": []
+    }
+  ],
+  "video_test": {
+    "studio": "playing, readyState 4, manual pause passed",
+    "review_preview": "1 visible video playing",
+    "review_viewer": "playing, readyState 4",
+    "offscreen": "0 playing",
+    "errors": []
+  },
+  "limitations": "Responsive screenshots using test HTML without video bytes, file:// blocked. Full video test on standalone. No individual verification of all 23 videos, no real device pinch test, no production performance measurement. Last changes: aspect ratio reservation, hero interval 7s, active collections link."
+}

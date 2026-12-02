@@ -1878,10 +1878,10 @@ h1,h2 {
 }
 /* R5: preserve the native studio photograph ratio. Typeface targets documented by Typewolf for the 2014 Paintbox site; licensed webfont loading remains pending. */
 :root {
-  --display: 'freight-big-pro','Freight Big Pro','Freight Big',Georgia,serif;
-  --ui-serif: 'freight-text-pro','Freight Text Pro','Freight Text',Georgia,serif;
+  --display: 'Bodoni Moda',Georgia,serif;
+  --ui-serif: var(--display);
   --serif: var(--display);
-  --sans: 'proxima-nova','Proxima Nova',Arial,Helvetica,sans-serif;
+  --sans: 'Manrope',Arial,Helvetica,sans-serif;
 }
 h1,h2,.hero h1,.r2-studio-copy h2 {
   font-family: var(--display);
@@ -2648,3 +2648,20 @@ html.r9-compact{--r9-bar:68px}
 @media(max-width:980px){:root{--r9-header:70px}html.r9-compact{--r9-bar:62px}.r9-compact .nav .brand-emblem{width:36px;height:36px}.r9-compact .nav .brand-signature{width:78px}.navlinks.open{max-height:calc(100dvh - var(--r9-bar));overscroll-behavior:contain}.nav .menu-toggle{min-width:44px;min-height:44px}}
 @media(max-width:760px){.hero-slide:nth-child(1){object-position:58% center}.hero-slide:nth-child(2){object-position:53% center}.hero-slide:nth-child(3){object-position:48% center}#lightbox{max-width:100%;max-height:100dvh;margin:auto;width:min(100%,520px)}#lightbox .modal-img{max-height:calc(100dvh - 190px)}#lightbox .dialog-body{padding-bottom:max(12px,env(safe-area-inset-bottom))}.visit-section{padding:30px 0}.visit-block{padding:12px 4px}.footer{padding-top:25px}}
 @media(prefers-reduced-motion:reduce){.service-button:active .service-photo img{transform:none}}
+
+/* Typography trial — Bodoni Moda + Manrope (SIL OFL 1.1).
+   Google Fonts CSS2 provides variable web fonts; offline fallbacks remain available. */
+:root{--script:var(--display)}
+body,button,input,textarea,select{font-family:var(--sans)}
+body{font-weight:400}
+h1,h2,.hero h1,.r2-studio-copy h2,.archive-head h1{font-family:var(--display);font-optical-sizing:auto;font-weight:400}
+.hero h1,.navlinks a,.service-title h3,.script-accent,.filter,#quote .visual-option span{font-family:var(--display);font-style:italic;font-optical-sizing:auto}
+.navlinks a,.service-title h3,.filter{font-weight:500;letter-spacing:-.015em}
+.hero-copy .eyebrow{font-family:var(--sans);font-weight:500;letter-spacing:.18em}
+.btn,.hero-cta,.textlink,.price,.price small,.service-button .price,#quote-total,.tariff-row strong,#quote .visual-option strong,#quote .progress button{font-family:var(--sans)}
+.btn,.hero-cta,.textlink{font-weight:600}
+.price,.service-button .price,#quote-total,.tariff-row strong{font-weight:600;font-variant-numeric:tabular-nums}
+.price small,.service-button .price small{font-weight:400}
+.service-title h3{line-height:1.2;overflow-wrap:anywhere}
+@media(min-width:981px) and (max-width:1200px){.navlinks{gap:clamp(8px,1vw,14px)}.navlinks a{font-size:16px}.nav{gap:12px}}
+@media(max-width:760px){.hero h1{letter-spacing:-.035em}.service-title h3{font-size:clamp(18px,4.6vw,23px);line-height:1.22}.r2-studio-copy h2{overflow-wrap:break-word}}

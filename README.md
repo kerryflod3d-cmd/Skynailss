@@ -1,4 +1,4 @@
-# Skynailss · SK10.3
+# Skynailss · SK10.5
 
 Sitio estático del estudio de uñas, desarrollado por TenTen. HTML, CSS y JavaScript nativos; sin dependencias de ejecución ni compilación. Conserva el diseño SK09 R9 y el contenido multimedia provisional.
 

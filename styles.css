@@ -2684,3 +2684,47 @@ h1,h2,.hero h1,.r2-studio-copy h2,.archive-head h1{font-family:var(--display);fo
 .story-rail{touch-action:pan-x pan-y pinch-zoom;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
 @media(pointer:coarse){.story-rail,.story-tile{cursor:auto}}
 @media(max-width:760px){#story-viewer .story-viewer-inner{height:calc(100vh - 16px);height:calc(100dvh - 16px);padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}}
+
+/* SK10.5 — Mobile interaction polish: scrollable content and reachable actions. */
+.drawer{overflow:hidden}
+.drawer-shell{min-height:0;min-width:0}
+.drawer-header,.drawer-footer,.progress{flex-shrink:0}
+.drawer-content{overscroll-behavior:contain;scroll-padding-block:12px;min-height:0}
+#quote-content:focus{outline:none}
+.contact-dialog-actions{flex-wrap:wrap}
+.contact-dialog-actions .btn{flex:1 1 125px;min-width:0}
+#message-preview{font-size:16px}
+#lightbox .design-media{max-width:100%;touch-action:none}
+#lightbox .modal-img{max-width:100%;object-fit:contain}
+#lightbox .dialog-body{overflow-wrap:anywhere}
+#archive-filters{touch-action:pan-x pan-y pinch-zoom}
+@media(max-width:760px){
+  .drawer{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh}
+  .drawer-header{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:8px}
+  #quote .drawer-header h2{font-size:clamp(25px,7vw,34px)}
+  #quote .drawer-header .eyebrow{margin-bottom:4px}
+  #quote .progress{padding-bottom:2px}
+  #quote .progress button{min-height:44px;padding-top:4px}
+  #quote .drawer-footer{gap:4px;padding:8px 16px max(8px,env(safe-area-inset-bottom))}
+  #quote .quote-review{min-height:44px}
+  #quote .estimate strong{font-size:25px}
+  #quote .quote-buttons .btn{padding-inline:10px;min-height:48px}
+  #quote .option{min-height:48px}
+  #quote .visual-option span{overflow-wrap:anywhere}
+  .contact-dialog .dialog-body{padding:48px 16px 16px}
+  .contact-dialog textarea{height:100px}
+  #lightbox .modal-img{max-height:max(72px,calc(100dvh - 210px))}
+  #lightbox .dialog-body{padding:8px 12px max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-height:520px){
+  #quote .drawer-header,#tariff .drawer-header{padding-top:8px;padding-bottom:4px}
+  #quote .drawer-header .eyebrow,#tariff .drawer-header .eyebrow{display:none}
+  #quote-title,#tariff-title{font-size:25px}
+  #quote .progress{padding-bottom:0}
+  #quote .drawer-footer{gap:2px;padding-block:4px}
+  #quote .drawer-footer small{display:none}
+  #quote .quote-review{min-height:32px}
+  #quote .estimate strong{font-size:22px}
+  #quote .quote-buttons .btn{min-height:44px}
+  #lightbox .modal-img{max-height:max(72px,calc(100dvh - 175px))}
+}

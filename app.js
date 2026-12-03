@@ -66,11 +66,11 @@ modalImage.addEventListener('error',()=>{const d=shown[idx];if(d?.src&&modalImag
 function paintZoom(){if(zoom>1&&modalImage.hasAttribute('srcset')){modalImage.removeAttribute('srcset');} const maxX=Math.max(0,modalImage.clientWidth*(zoom-1)/2),maxY=Math.max(0,modalImage.clientHeight*(zoom-1)/2);panX=Math.max(-maxX,Math.min(maxX,panX));panY=Math.max(-maxY,Math.min(maxY,panY));modalImage.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;zoomButton.textContent=zoom>1?'−':'+';zoomButton.setAttribute('aria-pressed',String(zoom>1));zoomButton.setAttribute('aria-label',zoom>1?'Restablecer ampliación':'Ampliar fotografía');designMedia.classList.toggle('zoomed',zoom>1);}
 function resetZoom(){zoom=1;panX=panY=0;paintZoom();}
 function toggleZoom(){zoom=zoom>1?1:2;panX=panY=0;paintZoom();}
-zoomButton.onclick=toggleZoom;modalImage.addEventListener('dblclick',toggleZoom);
+zoomButton.onclick=toggleZoom;modalImage.addEventListener('dblclick',e=>{if(e.sourceCapabilities?.firesTouchEvents!==true)toggleZoom();});
 let lastTap=0;const dist=()=>{const [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
 designMedia.addEventListener('pointerdown',e=>{if(e.target!==modalImage)return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});designMedia.setPointerCapture(e.pointerId);if(points.size===1)startGesture={x:e.clientX,y:e.clientY,px:panX,py:panY,pinch:false};if(points.size===2)startGesture={pinch:true,d:dist(),z:zoom};});
-designMedia.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===2&&startGesture?.pinch){zoom=Math.max(1,Math.min(3,startGesture.z*dist()/Math.max(1,startGesture.d)));paintZoom();}else if(points.size===1&&zoom>1&&!startGesture?.pinch){panX=startGesture.px+e.clientX-startGesture.x;panY=startGesture.py+e.clientY-startGesture.y;paintZoom();}});
-designMedia.addEventListener('pointerup',e=>{if(!points.has(e.pointerId))return;points.delete(e.pointerId);if(!startGesture||startGesture.pinch)return;const dx=e.clientX-startGesture.x,dy=e.clientY-startGesture.y;if(zoom===1&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);else if(zoom===1&&dy>75&&dy>Math.abs(dx))lb.close();else if(e.pointerType==='touch'&&Math.abs(dx)+Math.abs(dy)<12){if(Date.now()-lastTap<300){toggleZoom();lastTap=0;}else lastTap=Date.now();}});designMedia.addEventListener('pointercancel',e=>points.delete(e.pointerId));lb.addEventListener('close',()=>{points.clear();startGesture=null;lastTap=0;resetZoom();});
+designMedia.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===2&&startGesture?.pinch){zoom=Math.max(1,Math.min(3,startGesture.z*dist()/Math.max(1,startGesture.d)));paintZoom();}else if(points.size===1&&zoom>1&&startGesture&&!startGesture.pinch){panX=startGesture.px+e.clientX-startGesture.x;panY=startGesture.py+e.clientY-startGesture.y;paintZoom();}});
+designMedia.addEventListener('pointerup',e=>{if(!points.has(e.pointerId))return;points.delete(e.pointerId);if(startGesture?.pinch){if(points.size===1){const p=[...points.values()][0];startGesture={x:p.x,y:p.y,px:panX,py:panY,pinch:false,afterPinch:true};}else startGesture=null;return;}if(!startGesture||startGesture.afterPinch)return;const dx=e.clientX-startGesture.x,dy=e.clientY-startGesture.y;if(zoom===1&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);else if(zoom===1&&dy>75&&dy>Math.abs(dx))lb.close();else if(e.pointerType==='touch'&&Math.abs(dx)+Math.abs(dy)<12){if(Date.now()-lastTap<300){toggleZoom();lastTap=0;}else lastTap=Date.now();}});designMedia.addEventListener('pointercancel',e=>{points.delete(e.pointerId);startGesture=null;});lb.addEventListener('close',()=>{points.clear();startGesture=null;lastTap=0;resetZoom();});
 lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight')
     step(1); if (e.key === 'ArrowLeft')
     step(-1); });
@@ -133,7 +133,8 @@ if (location.hash.startsWith('#diseno-')) {
     const photos = Object.fromEntries($$('[data-service]').map(el => [el.dataset.service, el.querySelector('img').src]));
     function serviceOptions() { return '<fieldset class="option-group visual-services"><legend>¿Qué servicio deseas?</legend>' + [...D.services, find(D.removals, 'only')].map(a => `<label class="visual-option ${a.id === 'only' ? 'only' : ''}"><input type="radio" name="service" value="${a.id}" ${state.service === a.id ? 'checked' : ''}>${photos[a.id] ? `<img src="${photos[a.id]}" alt="">` : ''}<span>${escape(a.name)}<strong>${a.id === 'only' ? '' : 'Desde '}${money(a.price)}</strong></span></label>`).join('') + '</fieldset>'; }
     function compactGroup(key, title, arr) { const selected = find(arr, state[key]); return `<details class="extra-group"><summary><span>${escape(title)}</span><small data-extra-value="${key}">${selected.price ? '+' + money(selected.price) : 'Opcional'}</small></summary>${optionGroup(key, title, arr)}</details>`; }
-    function render(focus = false) {
+    function render(focus = false, preserveScroll = false) {
+        const previousScroll = $('#quote-content').scrollTop;
         $('#quote-progress').innerHTML = ['Servicio', 'Personalización', 'Resumen'].map((a,i)=>`<button type="button" data-stage="${i}" class="${stage===i?'active':stage>i?'done':''}" ${stage===i?'aria-current="step"':''} ${i>=stage||(!state.service)||(state.service==='only'&&i===1)?'disabled':''}>${i+1}. ${a}</button>`).join('');
         let content = '';
         if (stage === 0) {
@@ -149,14 +150,14 @@ if (location.hash.startsWith('#diseno-')) {
         }
         const area = $('#quote-content');
         area.innerHTML = content;
-        area.scrollTop = 0;
+        area.scrollTop = preserveScroll ? previousScroll : 0;
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
             area.animate([{ opacity: .4, transform: 'translateY(7px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.22,.61,.36,1)' });
         $('#quote-back').hidden = stage === 0;const review=$('#quote-review');if(review)review.hidden=!state.service||stage===2;
-        $('#quote-next').textContent = stage === 2 ? 'Consultar por WhatsApp' : 'Continuar';
+        $('#quote-next').textContent = stage === 2 ? (contactURL('whatsapp') ? 'Consultar por WhatsApp' : 'Consultar al estudio') : 'Continuar';
         totalUI();
         if (focus)
-            area.querySelector('input,button')?.focus({ preventScroll: true });
+            area.focus({ preventScroll: true });
     }
     $('#quote-progress').addEventListener('click',e=>{const b=e.target.closest('[data-stage]');if(b&&!b.disabled){reviewFrom=null;stage=Number(b.dataset.stage);render(true);}});
     const review=document.createElement('button');review.type='button';review.id='quote-review';review.className='quote-review';review.textContent='Ver resumen';review.hidden=true;$('.quote-footer').insertBefore(review,$('.quote-buttons'));review.onclick=()=>{if(state.service){reviewFrom=stage;stage=2;render(true);}};
@@ -164,9 +165,10 @@ if (location.hash.startsWith('#diseno-')) {
         return; const { name, value } = e.target; if (name === 'service') {
         if(!D.services.some(a=>a.id===value)&&value!=='only')return;
         if(state.service!==value)state = { ...initial(), service: value };reviewFrom=null;
-        render();
+        render(false, true);
         const selected = $('#quote-content input[name=service]:checked');
         selected?.focus({ preventScroll: true });
+        if(value==='acrilicas')requestAnimationFrame(()=>{const length=$('#quote-content input[name=length]');length?.closest('fieldset')?.scrollIntoView({block:'nearest',behavior:'instant'});});
     }
     else {
         const options=name==='length'?D.lengths:name==='removal'?D.removals.filter(a=>a.id!=='only'):D.extras.find(e=>e.id===name)?.options;if(!options?.some(a=>a.id===value)||state.service==='only'||(name==='length'&&state.service!=='acrilicas'))return;

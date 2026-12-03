@@ -2728,3 +2728,9 @@ h1,h2,.hero h1,.r2-studio-copy h2,.archive-head h1{font-family:var(--display);fo
   #quote .quote-buttons .btn{min-height:44px}
   #lightbox .modal-img{max-height:max(72px,calc(100dvh - 175px))}
 }
+
+/* SK10.7: error page without inline styles. */
+.error-page{min-height:100dvh;display:grid;place-items:center;padding:24px;text-align:center;background:var(--blush)}
+.error-logo{width:180px;margin:0 auto 32px}
+.error-title{font-size:clamp(42px,7vw,76px)}
+.error-copy{margin:18px 0 25px}

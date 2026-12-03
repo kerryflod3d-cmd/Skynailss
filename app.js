@@ -129,10 +129,10 @@ if (location.hash.startsWith('#diseno-')) {
         result.push({ name: e.name + ' · ' + a.name, price: a.price }); }); return result; }
     function total() { return entries().reduce((v, a) => v + a.price, 0); }
     function totalUI() { const t=$('#quote-total'), value=state.service?money(total()):'—';if(t.textContent!==value){t.textContent=value;if(!reduceGallery())t.animate([{opacity:.55,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:220});} $('#quote-next').disabled = !state.service; save(); $('.estimate span').textContent = state.service === 'only' ? 'Valor del retiro' : 'Valor estimado desde'; }
-    function optionGroup(key, title, arr, from = false) { return `<fieldset class="option-group"><legend>${escape(title)}</legend>${arr.map(a => `<label class="option"><input type="radio" name="${key}" value="${a.id}" ${state[key] === a.id ? 'checked' : ''}><span>${escape(a.name)}</span><strong>${a.price ? (from && a.id !== 'only' ? 'Desde ' : key === 'service' ? '' : '+') + money(a.price) : 'Incluido'}</strong></label>`).join('')}</fieldset>`; }
+    function optionGroup(key, title, arr, from = false) { return `<fieldset class="option-group"><legend>${escape(title)}</legend>${arr.map(a => `<label class="option"><input type="radio" name="${escape(key)}" value="${escape(a.id)}" ${state[key] === a.id ? 'checked' : ''}><span>${escape(a.name)}</span><strong>${a.price ? (from && a.id !== 'only' ? 'Desde ' : key === 'service' ? '' : '+') + money(a.price) : 'Incluido'}</strong></label>`).join('')}</fieldset>`; }
     const photos = Object.fromEntries($$('[data-service]').map(el => [el.dataset.service, el.querySelector('img').src]));
-    function serviceOptions() { return '<fieldset class="option-group visual-services"><legend>¿Qué servicio deseas?</legend>' + [...D.services, find(D.removals, 'only')].map(a => `<label class="visual-option ${a.id === 'only' ? 'only' : ''}"><input type="radio" name="service" value="${a.id}" ${state.service === a.id ? 'checked' : ''}>${photos[a.id] ? `<img src="${photos[a.id]}" alt="">` : ''}<span>${escape(a.name)}<strong>${a.id === 'only' ? '' : 'Desde '}${money(a.price)}</strong></span></label>`).join('') + '</fieldset>'; }
-    function compactGroup(key, title, arr) { const selected = find(arr, state[key]); return `<details class="extra-group"><summary><span>${escape(title)}</span><small data-extra-value="${key}">${selected.price ? '+' + money(selected.price) : 'Opcional'}</small></summary>${optionGroup(key, title, arr)}</details>`; }
+    function serviceOptions() { return '<fieldset class="option-group visual-services"><legend>¿Qué servicio deseas?</legend>' + [...D.services, find(D.removals, 'only')].map(a => `<label class="visual-option ${a.id === 'only' ? 'only' : ''}"><input type="radio" name="service" value="${escape(a.id)}" ${state.service === a.id ? 'checked' : ''}>${photos[a.id] ? `<img src="${escape(photos[a.id])}" alt="">` : ''}<span>${escape(a.name)}<strong>${a.id === 'only' ? '' : 'Desde '}${money(a.price)}</strong></span></label>`).join('') + '</fieldset>'; }
+    function compactGroup(key, title, arr) { const selected = find(arr, state[key]); return `<details class="extra-group"><summary><span>${escape(title)}</span><small data-extra-value="${escape(key)}">${selected.price ? '+' + money(selected.price) : 'Opcional'}</small></summary>${optionGroup(key, title, arr)}</details>`; }
     function render(focus = false, preserveScroll = false) {
         const previousScroll = $('#quote-content').scrollTop;
         $('#quote-progress').innerHTML = ['Servicio', 'Personalización', 'Resumen'].map((a,i)=>`<button type="button" data-stage="${i}" class="${stage===i?'active':stage>i?'done':''}" ${stage===i?'aria-current="step"':''} ${i>=stage||(!state.service)||(state.service==='only'&&i===1)?'disabled':''}>${i+1}. ${a}</button>`).join('');
@@ -173,7 +173,7 @@ if (location.hash.startsWith('#diseno-')) {
     else {
         const options=name==='length'?D.lengths:name==='removal'?D.removals.filter(a=>a.id!=='only'):D.extras.find(e=>e.id===name)?.options;if(!options?.some(a=>a.id===value)||state.service==='only'||(name==='length'&&state.service!=='acrilicas'))return;
         state[name] = value;
-        const summary = $(`[data-extra-value="${name}"]`);
+        const summary = $$('[data-extra-value]').find(el=>el.dataset.extraValue===name);
         if (summary) {
             const arr = name === 'removal' ? D.removals : D.extras.find(x => x.id === name).options;
             const a = find(arr, value);

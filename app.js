@@ -21,6 +21,8 @@ const categories = [...new Map(archiveData.map(d => [d.category, d.label])).entr
 const filterList = [['all', 'Todos'], ...categories];
 let activeFilter = 'all', visibleLimit = 0, filtered = [], shown = [], idx = 0, returnFocus = null;
 const reduceGallery = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Respect explicit data-saving preferences and slow connections for speculative downloads.
+const saveMedia = () => navigator.connection?.saveData === true || ['slow-2g','2g'].includes(navigator.connection?.effectiveType);
 const initialLimit = () => archiveData.length <= 8 ? 4 : 8;
 const pageSize = 8;
 const archiveKey = 'skynailss-archive-r9';
@@ -48,7 +50,7 @@ $('#gallery-more').addEventListener('click', () => { const previous = wall.child
     wall.children[previous]?.focus({ preventScroll: true }); });
 if (document.body.dataset.page === 'archive' || location.hash === '#archivo' || location.hash.startsWith('#diseno-')) {const y=location.hash.startsWith('#diseno-')?0:restoreArchive();if(!visibleLimit)visibleLimit=initialLimit();renderArchive();if(y)requestAnimationFrame(()=>requestAnimationFrame(()=>scrollTo(0,y)));}
 function display() { const d = shown[idx]; if (!d)
-    return; resetZoom(); $('#modal-img').src = d.full || d.src; const preload=shown[(idx+1)%shown.length]; if(preload && !navigator.connection?.saveData) {const img=new Image();img.src=preload.full||preload.src;} $('#modal-img').alt = d.alt; $('#modal-title').textContent = d.title; $('#modal-category').textContent = d.label; $('#counter').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(shown.length).padStart(2, '0'); $('#prev').disabled = shown.length < 2; $('#next').disabled = shown.length < 2; }
+    return; resetZoom(); $('#modal-img').src = d.full || d.src; const preload=shown[(idx+1)%shown.length]; if(preload && !saveMedia()) {const img=new Image();img.src=preload.full||preload.src;} $('#modal-img').alt = d.alt; $('#modal-title').textContent = d.title; $('#modal-category').textContent = d.label; $('#counter').textContent = String(idx + 1).padStart(2, '0') + ' / ' + String(shown.length).padStart(2, '0'); $('#prev').disabled = shown.length < 2; $('#next').disabled = shown.length < 2; }
 function openDesign(d, el, sequence) { shown = sequence; idx = shown.findIndex(x => x.id === d.id); if (idx < 0) {
     shown = [d];
     idx = 0;
@@ -60,6 +62,7 @@ $('#prev').onclick = () => step(-1);
 $('#next').onclick = () => step(1);
 let zoom=1,panX=0,panY=0, points=new Map(), startGesture=null;
 const designMedia=$('#design-media'), zoomButton=$('#zoom-control'), modalImage=$('#modal-img');
+modalImage.addEventListener('error',()=>{const d=shown[idx];if(d?.src&&modalImage.getAttribute('src')!==d.src)modalImage.src=d.src;});
 function paintZoom(){ const maxX=Math.max(0,modalImage.clientWidth*(zoom-1)/2),maxY=Math.max(0,modalImage.clientHeight*(zoom-1)/2);panX=Math.max(-maxX,Math.min(maxX,panX));panY=Math.max(-maxY,Math.min(maxY,panY));modalImage.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;zoomButton.textContent=zoom>1?'−':'+';zoomButton.setAttribute('aria-pressed',String(zoom>1));zoomButton.setAttribute('aria-label',zoom>1?'Restablecer ampliación':'Ampliar fotografía');designMedia.classList.toggle('zoomed',zoom>1);}
 function resetZoom(){zoom=1;panX=panY=0;paintZoom();}
 function toggleZoom(){zoom=zoom>1?1:2;panX=panY=0;paintZoom();}
@@ -67,7 +70,7 @@ zoomButton.onclick=toggleZoom;modalImage.addEventListener('dblclick',toggleZoom)
 let lastTap=0;const dist=()=>{const [a,b]=[...points.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
 designMedia.addEventListener('pointerdown',e=>{if(e.target!==modalImage)return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});designMedia.setPointerCapture(e.pointerId);if(points.size===1)startGesture={x:e.clientX,y:e.clientY,px:panX,py:panY,pinch:false};if(points.size===2)startGesture={pinch:true,d:dist(),z:zoom};});
 designMedia.addEventListener('pointermove',e=>{if(!points.has(e.pointerId))return;points.set(e.pointerId,{x:e.clientX,y:e.clientY});if(points.size===2&&startGesture?.pinch){zoom=Math.max(1,Math.min(3,startGesture.z*dist()/Math.max(1,startGesture.d)));paintZoom();}else if(points.size===1&&zoom>1&&!startGesture?.pinch){panX=startGesture.px+e.clientX-startGesture.x;panY=startGesture.py+e.clientY-startGesture.y;paintZoom();}});
-designMedia.addEventListener('pointerup',e=>{if(!points.has(e.pointerId))return;points.delete(e.pointerId);if(!startGesture||startGesture.pinch)return;const dx=e.clientX-startGesture.x,dy=e.clientY-startGesture.y;if(zoom===1&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);else if(zoom===1&&dy>75&&dy>Math.abs(dx))lb.close();else if(e.pointerType==='touch'&&Math.abs(dx)+Math.abs(dy)<12){if(Date.now()-lastTap<300){toggleZoom();lastTap=0;}else lastTap=Date.now();}});designMedia.addEventListener('pointercancel',e=>points.delete(e.pointerId));lb.addEventListener('close',resetZoom);
+designMedia.addEventListener('pointerup',e=>{if(!points.has(e.pointerId))return;points.delete(e.pointerId);if(!startGesture||startGesture.pinch)return;const dx=e.clientX-startGesture.x,dy=e.clientY-startGesture.y;if(zoom===1&&Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))step(dx<0?1:-1);else if(zoom===1&&dy>75&&dy>Math.abs(dx))lb.close();else if(e.pointerType==='touch'&&Math.abs(dx)+Math.abs(dy)<12){if(Date.now()-lastTap<300){toggleZoom();lastTap=0;}else lastTap=Date.now();}});designMedia.addEventListener('pointercancel',e=>points.delete(e.pointerId));lb.addEventListener('close',()=>{points.clear();startGesture=null;lastTap=0;resetZoom();});
 lb.addEventListener('keydown', e => { if (e.key === 'ArrowRight')
     step(1); if (e.key === 'ArrowLeft')
     step(-1); });
@@ -90,12 +93,23 @@ if (location.hash.startsWith('#diseno-')) {
     const find = (arr, id) => arr.find(x => x.id === id) || arr[0];
     const escape = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const initial = () => ({ service: '', length: 'm', removal: 'none', french: 'none', enc: 'none', effects: 'none' });
+    // A stored quote is not authoritative: accept only options in the current tariff.
+    function cleanState(raw={}) {
+        const next=initial();if(!raw||typeof raw!=='object')return next;
+        const allowed=(arr,id)=>arr.some(a=>a.id===id);
+        if(!allowed(D.services,raw.service)&&raw.service!=='only')return next;
+        next.service=raw.service;if(next.service==='only')return next;
+        if(next.service==='acrilicas'&&allowed(D.lengths,raw.length))next.length=raw.length;
+        if(raw.removal!=='only'&&allowed(D.removals,raw.removal))next.removal=raw.removal;
+        for(const e of D.extras)if(allowed(e.options,raw[e.id]))next[e.id]=raw[e.id];
+        return next;
+    }
     let state = initial(), stage = 0, reviewFrom=null;
     try {
         const saved = JSON.parse(sessionStorage.getItem('sk04-quote') || 'null');
-        if (saved && ['', ...D.services.map(x => x.id), 'only'].includes(saved.state.service)) {
-            state = { ...initial(), ...saved.state };
-            stage = Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage <= 2 && state.service ? saved.stage : 0;
+        if (saved) {
+            state = cleanState(saved.state);
+            stage = Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage <= 2 && state.service ? saved.stage : 0;if(state.service==='only'&&stage===1)stage=0;
         }
     }
     catch { }
@@ -148,12 +162,14 @@ if (location.hash.startsWith('#diseno-')) {
     const review=document.createElement('button');review.type='button';review.id='quote-review';review.className='quote-review';review.textContent='Ver resumen';review.hidden=true;$('.quote-footer').insertBefore(review,$('.quote-buttons'));review.onclick=()=>{if(state.service){reviewFrom=stage;stage=2;render(true);}};
     $('#quote-content').addEventListener('change', e => { if (!e.target.matches('input[type=radio]'))
         return; const { name, value } = e.target; if (name === 'service') {
-        state = { ...initial(), service: value };
+        if(!D.services.some(a=>a.id===value)&&value!=='only')return;
+        if(state.service!==value)state = { ...initial(), service: value };reviewFrom=null;
         render();
         const selected = $('#quote-content input[name=service]:checked');
         selected?.focus({ preventScroll: true });
     }
     else {
+        const options=name==='length'?D.lengths:name==='removal'?D.removals.filter(a=>a.id!=='only'):D.extras.find(e=>e.id===name)?.options;if(!options?.some(a=>a.id===value)||state.service==='only'||(name==='length'&&state.service!=='acrilicas'))return;
         state[name] = value;
         const summary = $(`[data-extra-value="${name}"]`);
         if (summary) {
@@ -165,7 +181,7 @@ if (location.hash.startsWith('#diseno-')) {
     } });
     $('#quote-content').addEventListener('click', e => { if (e.target.id === 'reset-quote') {
         state = initial();
-        stage = 0;
+        stage = 0;reviewFrom=null;
         render(true);
     } });
     $('#quote-next').onclick = () => { if (!state.service)
@@ -183,8 +199,13 @@ if (location.hash.startsWith('#diseno-')) {
     $$('[data-quote-service]').forEach(b => { const a = find(D.services, b.dataset.quoteService); b.setAttribute('aria-label', 'Cotizar ' + a.name); b.onclick = () => openQuote(a.id); });
     $$('[data-open]').forEach(b => b.onclick = () => b.dataset.open === 'quote' ? openQuote() : tariff.showModal());
     $('#tariff-quote').onclick = () => { tariff.close(); openQuote(); };
-    function openContact(channel, message = '') { const key = channel.toLowerCase(), value = D.contact[key]; if (value) {
-        const url = key === 'whatsapp' ? 'https://wa.me/' + value.replace(/\D/g, '') + '?text=' + encodeURIComponent(message || 'Hola Skynailss, quisiera consultar por sus servicios.') : value;
+    function contactURL(channel,message){
+        const key=String(channel).toLowerCase(),value=D.contact?.[key];if(typeof value!=='string'||!value.trim())return null;
+        if(key==='whatsapp'){if(!/^[+\d\s().-]+$/.test(value))return null;const phone=value.replace(/\D/g,'');return /^[1-9]\d{7,14}$/.test(phone)?'https://wa.me/'+phone+'?text='+encodeURIComponent(message||'Hola Skynailss, quisiera consultar por sus servicios.'):null;}
+        const hosts={instagram:['instagram.com','www.instagram.com'],tiktok:['tiktok.com','www.tiktok.com','vm.tiktok.com','vt.tiktok.com']};
+        try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&hosts[key]?.includes(u.hostname)?u.href:null;}catch{return null;}
+    }
+    function openContact(channel, message = '') { const url=contactURL(channel,message);if(url) {
         window.open(url, '_blank', 'noopener,noreferrer');
         return;
     } $('#contact-title').textContent = channel; $('#contact-copy').textContent = 'El contacto real todavía no está configurado. ' + (message ? 'Puedes copiar tu consulta; no se enviará automáticamente.' : 'Este prototipo no envía mensajes.'); $('#message-preview').hidden = !message; $('#message-preview').value = message; $('#copy-message').hidden = !message; $('#copy-status').textContent = ''; contact.showModal(); }
@@ -220,10 +241,10 @@ if (location.hash.startsWith('#diseno-')) {
         n.textContent = text; if (cls)
         n.className = cls; return n; }
     let activePreview=null;const releaseTimers=new Map();
-    function sync() { const rect=rail.getBoundingClientRect(),center=(rect.left+rect.right)/2;const allowed=!paused&&!document.hidden&&!home.hidden&&!document.querySelector('dialog[open]');const candidate=allowed?[...visible].filter(t=>{const r=t.getBoundingClientRect();return r.right>rect.left&&r.left<rect.right;}).sort((a,b)=>Math.abs(a.getBoundingClientRect().left+a.offsetWidth/2-center)-Math.abs(b.getBoundingClientRect().left+b.offsetWidth/2-center))[0]:null;activePreview=candidate||null;for (const [tile, v] of previews) {
+    function sync() { const rect=rail.getBoundingClientRect(),center=(rect.left+rect.right)/2;const allowed=!paused&&!saveMedia()&&!document.hidden&&!home.hidden&&!document.querySelector('dialog[open]');const candidate=allowed?[...visible].filter(t=>{const r=t.getBoundingClientRect();return r.right>rect.left&&r.left<rect.right;}).sort((a,b)=>Math.abs(a.getBoundingClientRect().left+a.offsetWidth/2-center)-Math.abs(b.getBoundingClientRect().left+b.offsetWidth/2-center))[0]:null;activePreview=candidate||null;for (const [tile, v] of previews) {
         if (tile===activePreview) { clearTimeout(releaseTimers.get(v));releaseTimers.delete(v);
             if (!v.src) {
-                v.src = v.dataset.src;
+                if(!v.poster)v.poster=v.dataset.poster;v.src = v.dataset.src;
                 v.load();
             }
             v.play().catch(() => { });
@@ -239,14 +260,15 @@ if (location.hash.startsWith('#diseno-')) {
             visible.delete(e.target);
     } sync(); }, { threshold: [0, .55] });
     function setPaused(v) { paused = v; sync(); }
-    reduced.addEventListener('change', e => setPaused(e.matches));
+    reduced.addEventListener('change', e => setPaused(e.matches));navigator.connection?.addEventListener?.('change',sync);
     document.addEventListener('visibilitychange', sync);
     document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', sync));
     new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
     addEventListener('hashchange', () => setTimeout(sync, 0));
+    const posterObserver=new IntersectionObserver(entries=>{for(const e of entries)if(e.isIntersecting){const v=e.target;v.poster=v.dataset.poster;posterObserver.unobserve(v);}},{rootMargin:'240px'});
     data.forEach((d, i) => { const b = el('button', '', 'story-tile has-media'); b.type = 'button'; b.setAttribute('aria-label', 'Abrir ' + d.label.toLowerCase() + ' ' + (i + 1)); if (d.kind === 'video') {
         const v = el('video');
-        v.poster = d.poster;
+        v.dataset.poster = d.poster;posterObserver.observe(v);
         v.dataset.src = d.src;
         v.muted = true;
         v.defaultMuted = true;
@@ -316,7 +338,7 @@ if (location.hash.startsWith('#diseno-')) {
     const tour = document.querySelector('.r2-studio-side video');
     if (tour) {
         let inView = false, manualPause = false, internalPause = false;const control=$('#tour-control');function tourUI(){control.textContent=tour.paused?'▶':'Ⅱ';control.setAttribute('aria-label',tour.paused?'Reproducir video del estudio':'Pausar video del estudio');}control.onclick=()=>{if(tour.paused){manualPause=false;tour.play().catch(()=>{});}else{manualPause=true;tour.pause();}};tour.addEventListener('play',tourUI);tour.addEventListener('pause',tourUI);tourUI();
-        function syncTour() { const shouldPlay = inView && !document.hidden && !home.hidden && !reduced.matches && !manualPause && !document.querySelector('dialog[open]'); if (shouldPlay) {
+        function syncTour() { const shouldPlay = inView && !document.hidden && !home.hidden && !reduced.matches && !saveMedia() && !manualPause && !document.querySelector('dialog[open]'); if (shouldPlay) {
             tour.play().catch(() => { });
         }
         else if (!tour.paused) {
@@ -330,7 +352,7 @@ if (location.hash.startsWith('#diseno-')) {
         tour.addEventListener('play', () => { manualPause = false; });
         new IntersectionObserver(([e]) => { inView = e.isIntersecting && e.intersectionRatio >= .5; syncTour(); }, { threshold: [0, .5] }).observe(tour);
         document.addEventListener('visibilitychange', syncTour);
-        reduced.addEventListener('change', syncTour);
+        reduced.addEventListener('change', syncTour);navigator.connection?.addEventListener?.('change',syncTour);
         document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', syncTour));
         new MutationObserver(syncTour).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
     }
@@ -352,26 +374,26 @@ if (location.hash.startsWith('#diseno-')) {
     }
     route();
     const slides = [...document.querySelectorAll('.hero-slide')], dots = document.getElementById('hero-dots'), pause = document.getElementById('hero-pause'), reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    let index = 0, paused = reduce.matches, timer, loading = 0, heroVisible = true;
+    let index = 0, nextIndex=1, paused = reduce.matches||saveMedia(), timer, loading = 0, heroVisible = true;
     const controls = [];
     function schedule() { clearTimeout(timer); if (!paused && !document.hidden && !home.hidden && heroVisible && !document.querySelector('dialog[open]'))
-        timer = setTimeout(() => show(index + 1), 7000); }
+        timer = setTimeout(() => show(nextIndex), 7000); }
     function setPaused(v) { paused = v; pause.textContent = v ? '▶' : 'Ⅱ'; pause.setAttribute('aria-pressed', String(v)); pause.setAttribute('aria-label', v ? 'Reanudar presentación' : 'Pausar presentación'); schedule(); }
-    function show(n) { n = (n + slides.length) % slides.length; const next = slides[n], token = ++loading; function commit() { if (token !== loading)
+    function show(n) { n = (n + slides.length) % slides.length; const next = slides[n], token = ++loading;nextIndex=(n+1)%slides.length; function commit() { if (token !== loading)
         return; slides.forEach((s, i) => s.classList.toggle('current', i === n)); controls.forEach((b, i) => b.setAttribute('aria-pressed', String(i === n))); index = n; schedule(); } if (next.dataset.src) {
         if(next.dataset.srcset){next.srcset=next.dataset.srcset;delete next.dataset.srcset;}next.src = next.dataset.src;
         delete next.dataset.src;
     } if (next.complete && next.naturalWidth)
         commit();
     else
-        next.decode().then(commit).catch(schedule); }
+        next.decode().then(commit).catch(()=>{if(token===loading)schedule();}); }
     slides.forEach((s, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Imagen ' + (i + 1)); b.setAttribute('aria-pressed', String(i === 0)); b.onclick = () => show(i); dots.append(b); controls.push(b); });
     pause.onclick = () => setPaused(!paused);
     document.addEventListener('visibilitychange', schedule);
     window.addEventListener('hashchange', schedule);
-    reduce.addEventListener('change', e => setPaused(e.matches));
+    reduce.addEventListener('change', e => setPaused(e.matches||saveMedia()));navigator.connection?.addEventListener?.('change',()=>{if(saveMedia())setPaused(true);});
     new IntersectionObserver(([entry]) => { heroVisible = entry.isIntersecting; schedule(); }, { threshold: 0 }).observe(document.querySelector('.hero'));
-    document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', schedule));
+    document.querySelectorAll('dialog').forEach(d => d.addEventListener('close', schedule));new MutationObserver(schedule).observe(document.body,{subtree:true,attributes:true,attributeFilter:['open']});
     setPaused(paused);
 })();
 // Subtle motion only when requested by the user agent.

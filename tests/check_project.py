@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 import subprocess
+import sys
 from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit
@@ -44,6 +45,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--release', action='store_true')
     args = parser.parse_args()
+    subprocess.run([sys.executable, str(ROOT / 'tools/build.py'), '--check'], check=True)
     pages = [Document(ROOT / name) for name in ('index.html', 'colecciones.html')]
     assert pages[0].data == pages[1].data, 'Page data differs'
     studio = pages[0].data['studio-data']

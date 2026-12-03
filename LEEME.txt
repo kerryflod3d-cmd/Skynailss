@@ -1,5 +1,0 @@
-SK09 R8 — Extraer el ZIP completo y abrir index.html. Colecciones en colecciones.html; 404.html preparado para configurar en el alojamiento.
-Las fotografías originales y 41 testimonios se conservan. Las variantes WebP y srcset pertenecen al paquete de desarrollo; el HTML autónomo usa los medios incrustados y no requiere la carpeta.
-Fuentes comerciales Freight Big, Freight Text y Proxima Nova: requieren proyecto web autorizado (TIPOGRAFIA.txt). No se instalaron fuentes nuevas.
-Pendientes: contactos, permisos de contenido, confirmación de políticas y cotizador, ubicación exacta, CMS, SEO de producción y auditoría de rendimiento.
-Pruebas: Chromium mediante set_content de variante autónoma sin bytes de videos para revisión responsive; aparte reproducción de video del estudio, una vista previa y visor usando el HTML completo. Navegación directa file:// bloqueada por el entorno. Ver AUDITORIA-R8.json.
